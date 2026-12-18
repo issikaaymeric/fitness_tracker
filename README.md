@@ -45,5 +45,21 @@ The program uses the MET estimate: Calories = MET × body weight (kg) × duratio
 - JsonDataStore isolates persistence from the GUI.
 - LoginForm, RegisterForm and DashboardForm provide the Windows Forms interface.
 
+## Build and automated tests
+
+On Windows with the .NET 9 SDK:
+
+```powershell
+dotnet restore FitnessTracker.csproj
+dotnet build FitnessTracker.csproj --configuration Release
+dotnet test Tests/FitnessTracker.Tests.csproj --configuration Release
+```
+
+The xUnit suite covers activity creation/calculation, invalid metrics, registration, duplicate usernames, login lockout, goal calculations and JSON persistence. GitHub Actions is configured in `.github/workflows/dotnet.yml` to build and test on Windows. Check the Actions tab for the actual run result; a workflow file being present does not itself prove that tests passed.
+
+## Class diagram
+
+A manually authored diagram is provided at [docs/fitness-tracker-class-diagram.svg](docs/fitness-tracker-class-diagram.svg). It was drawn from the class responsibilities and relationships, not generated from source code.
+
 ## Assignment reminder
 This repository contains the application implementation. The separate 1,500-word submission still needs the implemented test plan/results and a manually prepared UML class diagram with the required justifications. Build and test on Windows before submitting.
