@@ -100,14 +100,14 @@ public sealed class FitnessService(AuthenticationService authentication)
 {
     public void SetGoal(UserAccount user, double calories)
     {
-        if (calories <= 0 || calories > 100_000) throw new ArgumentOutOfRangeException(nameof(calories), "Goal must be between 1 and 100,000 calories.");
+        if (!double.IsFinite(calories) || calories <= 0 || calories > 100_000) throw new ArgumentOutOfRangeException(nameof(calories), "Goal must be between 1 and 100,000 calories.");
         user.CalorieGoal = calories;
         authentication.Save();
     }
 
     public ActivityLog AddActivity(UserAccount user, FitnessActivity activity, double weightKg)
     {
-        if (weightKg < 20 || weightKg > 300) throw new ArgumentOutOfRangeException(nameof(weightKg), "Weight must be between 20 and 300 kg.");
+        if (!double.IsFinite(weightKg) || weightKg < 20 || weightKg > 300) throw new ArgumentOutOfRangeException(nameof(weightKg), "Weight must be between 20 and 300 kg.");
         var log = activity.ToLog(activity.CalculateCalories(weightKg));
         user.Activities.Add(log);
         authentication.Save();
