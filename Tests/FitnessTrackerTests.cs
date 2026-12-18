@@ -3,8 +3,10 @@ using Xunit;
 
 namespace FitnessTracker.Tests;
 
+/// Checks that activity creation, calorie estimates, and invalid inputs behave as intended.
 public sealed class ActivityTests
 {
+    /// Has no inputs and verifies the factory creates all six supported activity names.
     [Fact]
     public void FactoryCreatesAllSixSupportedActivities()
     {
@@ -20,12 +22,14 @@ public sealed class ActivityTests
     [InlineData("Cycling", 10, 30, 18)]
     [InlineData("Yoga", 30, 1, 2)]
     [InlineData("Strength training", 45, 3, 2)]
+    /// Takes example name and metric values and verifies every factory result gives a positive calorie estimate.
     public void EveryActivityProducesPositiveCalorieEstimate(string name, double a, double b, double c)
     {
         var activity = ActivityFactory.Create(name, a, b, c);
         Assert.True(activity.CalculateCalories(75) > 0);
     }
 
+    /// Has no inputs and verifies brisk walking gets a higher estimate than slow walking.
     [Fact]
     public void WalkingUsesDistanceAndDurationForIntensity()
     {
@@ -40,11 +44,13 @@ public sealed class ActivityTests
     [InlineData("Yoga", 30, 1, 4)]
     [InlineData("Strength training", 30, 2, 1.5)]
     [InlineData("Walking", 0, 3, 30)]
+    /// Takes invalid example metrics and verifies the activity factory rejects each one.
     public void FactoryRejectsInvalidMetrics(string name, double a, double b, double c)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => ActivityFactory.Create(name, a, b, c));
     }
 
+    /// Has no inputs and verifies an unrecognized activity name is rejected.
     [Fact]
     public void FactoryRejectsUnknownActivity()
     {
@@ -52,12 +58,14 @@ public sealed class ActivityTests
     }
 }
 
+/// Checks registration, login, lockout, persistence, and test cleanup for authentication behavior.
 public sealed class AuthenticationTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "FitnessTrackerTests", Guid.NewGuid().ToString("N"));
     private readonly JsonDataStore _store;
     private readonly AuthenticationService _auth;
 
+    /// Creates a private temporary JSON store and authentication service for this test instance.
     public AuthenticationTests()
     {
         Directory.CreateDirectory(_directory);
@@ -66,6 +74,7 @@ public sealed class AuthenticationTests : IDisposable
     }
 
     [Fact]
+    /// Has no inputs and verifies valid registration stores a username and one-way password values, not plain text.
     public void RegistrationAcceptsValidCredentialsAndStoresHashNotPlaintext()
     {
         var user = _auth.Register("TestUser9", "StrongPass12");
@@ -80,12 +89,14 @@ public sealed class AuthenticationTests : IDisposable
     [InlineData("user", "short")]
     [InlineData("user", "alllowercase")]
     [InlineData("user", "ALLUPPERCASE")]
+    /// Takes invalid credentials and verifies registration rejects them.
     public void RegistrationRejectsInvalidCredentials(string username, string password)
     {
         Assert.Throws<ArgumentException>(() => _auth.Register(username, password));
     }
 
     [Fact]
+    /// Has no inputs and verifies duplicate names are rejected even when letter casing differs.
     public void RegistrationRejectsDuplicateUsernameIgnoringCase()
     {
         _auth.Register("Runner1", "StrongPass12");
@@ -93,6 +104,7 @@ public sealed class AuthenticationTests : IDisposable
     }
 
     [Fact]
+    /// Has no inputs and verifies a correct login succeeds and clears earlier failed-attempt counts.
     public void LoginSucceedsAndResetsFailedAttempts()
     {
         _auth.Register("Runner1", "StrongPass12");
@@ -103,6 +115,7 @@ public sealed class AuthenticationTests : IDisposable
     }
 
     [Fact]
+    /// Has no inputs and verifies five wrong passwords trigger a temporary account lockout.
     public void FiveFailedAttemptsCauseTemporaryLockout()
     {
         _auth.Register("Runner1", "StrongPass12");
@@ -112,6 +125,7 @@ public sealed class AuthenticationTests : IDisposable
     }
 
     [Fact]
+    /// Has no inputs and verifies a newly loaded store can find and log in to a previously saved account.
     public void AccountsPersistAcrossStoreInstances()
     {
         _auth.Register("Runner1", "StrongPass12");
@@ -119,17 +133,20 @@ public sealed class AuthenticationTests : IDisposable
         Assert.Equal("Runner1", reloaded.Login("Runner1", "StrongPass12").Username);
     }
 
+    /// Has no inputs and removes this test instance's temporary directory as cleanup.
     public void Dispose()
     {
         if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 }
 
+/// Checks calorie goals, activity totals, persistence calls, and invalid fitness values.
 public sealed class FitnessServiceTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "FitnessTrackerTests", Guid.NewGuid().ToString("N"));
 
     [Fact]
+    /// Has no inputs and verifies goals, added activities, totals, goal achievement, and invalid values.
     public void GoalAndActivityTotalsAreCalculatedAndPersisted()
     {
         Directory.CreateDirectory(_directory);
@@ -145,17 +162,20 @@ public sealed class FitnessServiceTests : IDisposable
         Assert.Throws<ArgumentOutOfRangeException>(() => fitness.AddActivity(user, ActivityFactory.Create("Yoga", 30, 1, 2), 10));
     }
 
+    /// Has no inputs and removes this test instance's temporary directory as cleanup.
     public void Dispose()
     {
         if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 }
 
+/// Checks CSV export headers, data, and escaping of commas and quotes.
 public sealed class CsvDataStoreTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "FitnessTrackerCsvTests", Guid.NewGuid().ToString("N"));
 
     [Fact]
+    /// Has no inputs and verifies exported CSV includes the header, username, activity, and calorie data.
     public void ExportActivityHistoryWritesCsvHeadersAndActivityData()
     {
         Directory.CreateDirectory(_directory);
@@ -184,6 +204,7 @@ public sealed class CsvDataStoreTests : IDisposable
     }
 
     [Fact]
+    /// Has no inputs and verifies CSV output wraps and escapes commas and quotation marks.
     public void ExportActivityHistoryEscapesCommasAndQuotes()
     {
         Directory.CreateDirectory(_directory);
@@ -199,6 +220,7 @@ public sealed class CsvDataStoreTests : IDisposable
         Assert.Contains("\"A \"\"quote\"\"\"", csv);
     }
 
+    /// Has no inputs and removes this test instance's temporary directory as cleanup.
     public void Dispose()
     {
         if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
