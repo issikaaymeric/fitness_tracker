@@ -1,7 +1,10 @@
+using System.ComponentModel;
+
 namespace FitnessTracker;
 
 internal sealed class RoundedButton : Button
 {
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int CornerRadius { get; set; } = 8;
 
     protected override void OnResize(EventArgs e)
