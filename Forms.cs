@@ -493,11 +493,18 @@ internal sealed class DashboardForm : Form
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var heading = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 2, RowCount = 1, Margin = new Padding(0, 0, 0, 14) };
+        var heading = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 3, RowCount = 1, Margin = new Padding(0, 0, 0, 14) };
         heading.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         heading.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        heading.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         heading.Controls.Add(new Label { Text = "Activity history", AutoSize = true, Font = UiStyle.Section, ForeColor = UiStyle.Ink }, 0, 0);
-        heading.Controls.Add(new Label { Text = "Newest first", AutoSize = true, Font = UiStyle.Small, ForeColor = UiStyle.Muted }, 1, 0);
+        var newest = new Label { Text = "Newest first", AutoSize = true, Font = UiStyle.Small, ForeColor = UiStyle.Muted, Margin = new Padding(0, 5, 10, 0) };
+        heading.Controls.Add(newest, 1, 0);
+        var export = UiStyle.Button("Export CSV", false);
+        export.MinimumSize = new Size(94, 32);
+        export.Height = 32;
+        export.Click += (_, _) => ExportCsv();
+        heading.Controls.Add(export, 2, 0);
         layout.Controls.Add(heading, 0, 0);
 
         _grid.Dock = DockStyle.Fill;
@@ -596,6 +603,30 @@ internal sealed class DashboardForm : Form
             MessageBox.Show(this, "Your calorie goal has been saved.", "Goal updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "Could not save goal", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+    }
+
+    private void ExportCsv()
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Export activity history",
+            Filter = "CSV files (*.csv)|*.csv",
+            DefaultExt = "csv",
+            AddExtension = true,
+            FileName = $"fitness_history_{_user.Username}_{DateTime.Now:yyyyMMdd}.csv"
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        try
+        {
+            CsvDataStore.ExportActivityHistory(_user, dialog.FileName);
+            MessageBox.Show(this, "Activity history exported successfully.", "CSV exported", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            MessageBox.Show(this, ex.Message, "Could not export CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void Logout()

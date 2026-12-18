@@ -150,3 +150,57 @@ public sealed class FitnessServiceTests : IDisposable
         if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
     }
 }
+
+public sealed class CsvDataStoreTests : IDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "FitnessTrackerCsvTests", Guid.NewGuid().ToString("N"));
+
+    [Fact]
+    public void ExportActivityHistoryWritesCsvHeadersAndActivityData()
+    {
+        Directory.CreateDirectory(_directory);
+        var path = Path.Combine(_directory, "history.csv");
+        var user = new UserAccount { Username = "CSVUser" };
+        user.Activities.Add(new ActivityLog
+        {
+            ActivityName = "Walking",
+            Metric1Name = "Steps (count)",
+            Metric1Value = 5000,
+            Metric2Name = "Distance (km)",
+            Metric2Value = 3,
+            Metric3Name = "Duration (min)",
+            Metric3Value = 30,
+            CaloriesBurned = 169.3,
+            RecordedAt = new DateTime(2026, 12, 18, 12, 0, 0)
+        });
+
+        CsvDataStore.ExportActivityHistory(user, path);
+
+        var csv = File.ReadAllText(path);
+        Assert.Contains("Username,Recorded At,Activity", csv);
+        Assert.Contains("CSVUser", csv);
+        Assert.Contains("Walking", csv);
+        Assert.Contains("169.3", csv);
+    }
+
+    [Fact]
+    public void ExportActivityHistoryEscapesCommasAndQuotes()
+    {
+        Directory.CreateDirectory(_directory);
+        var path = Path.Combine(_directory, "escaped.csv");
+        var user = new UserAccount { Username = "CSV, \"User\"" };
+        user.Activities.Add(new ActivityLog { ActivityName = "Walking, test", Metric1Name = "A \"quote\"" });
+
+        CsvDataStore.ExportActivityHistory(user, path);
+
+        var csv = File.ReadAllText(path);
+        Assert.Contains("\"CSV, \"\"User\"\"\"", csv);
+        Assert.Contains("\"Walking, test\"", csv);
+        Assert.Contains("\"A \"\"quote\"\"\"", csv);
+    }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
+    }
+}

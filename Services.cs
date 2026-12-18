@@ -1,4 +1,6 @@
 using System.Security.Cryptography;
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -94,6 +96,47 @@ public sealed class AuthenticationService
     }
 
     public void Save() => _store.SaveUsers(_users);
+}
+
+public static class CsvDataStore
+{
+    public static void ExportActivityHistory(UserAccount user, string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("A CSV file path is required.", nameof(path));
+
+        var lines = new List<string>
+        {
+            "Username,Recorded At,Activity,Metric 1,Metric 1 Value,Metric 2,Metric 2 Value,Metric 3,Metric 3 Value,Calories (kcal)"
+        };
+
+        foreach (var activity in user.Activities.OrderByDescending(a => a.RecordedAt))
+        {
+            lines.Add(string.Join(",", new[]
+            {
+                CsvField(user.Username),
+                CsvField(activity.RecordedAt.ToString("O", CultureInfo.InvariantCulture)),
+                CsvField(activity.ActivityName),
+                CsvField(activity.Metric1Name),
+                CsvField(activity.Metric1Value.ToString("N1", CultureInfo.InvariantCulture)),
+                CsvField(activity.Metric2Name),
+                CsvField(activity.Metric2Value.ToString("N1", CultureInfo.InvariantCulture)),
+                CsvField(activity.Metric3Name),
+                CsvField(activity.Metric3Value.ToString("N1", CultureInfo.InvariantCulture)),
+                CsvField(activity.CaloriesBurned.ToString("N1", CultureInfo.InvariantCulture))
+            }));
+        }
+
+        var directory = Path.GetDirectoryName(path);
+        if (!string.IsNullOrWhiteSpace(directory)) Directory.CreateDirectory(directory);
+        File.WriteAllText(path, string.Join(Environment.NewLine, lines), new UTF8Encoding(false));
+    }
+
+    private static string CsvField(string value)
+    {
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\r') || value.Contains('\n'))
+            return "\"" + value.Replace("\"", "\"\"") + "\"";
+        return value;
+    }
 }
 
 public sealed class FitnessService(AuthenticationService authentication)
