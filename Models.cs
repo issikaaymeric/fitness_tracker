@@ -62,9 +62,9 @@ public abstract class FitnessActivity
 public sealed class Walking(double steps, double distanceKm, double minutes) : FitnessActivity(steps, distanceKm, minutes)
 {
     public override string Name => "Walking";
-    public override string Metric1Name => "Steps";
+    public override string Metric1Name => "Steps (count)";
     public override string Metric2Name => "Distance (km)";
-    public override string Metric3Name => "Time (minutes)";
+    public override string Metric3Name => "Duration (min)";
     protected override double DurationHours => Metric3 / 60.0;
     protected override double MetValue
     {
@@ -75,8 +75,8 @@ public sealed class Walking(double steps, double distanceKm, double minutes) : F
 public sealed class Swimming(double laps, double minutes, double averageHeartRate) : FitnessActivity(laps, minutes, averageHeartRate)
 {
     public override string Name => "Swimming";
-    public override string Metric1Name => "Number of laps";
-    public override string Metric2Name => "Time (minutes)";
+    public override string Metric1Name => "Laps (count)";
+    public override string Metric2Name => "Duration (min)";
     public override string Metric3Name => "Average heart rate (bpm)";
     protected override double DurationHours => Metric2 / 60.0;
     protected override double MetValue => Metric3 < 100 ? 5.8 : Metric3 < 140 ? 7.0 : 9.8;
@@ -86,7 +86,7 @@ public sealed class Running(double distanceKm, double minutes, double averageHea
 {
     public override string Name => "Running";
     public override string Metric1Name => "Distance (km)";
-    public override string Metric2Name => "Time (minutes)";
+    public override string Metric2Name => "Duration (min)";
     public override string Metric3Name => "Average heart rate (bpm)";
     protected override double DurationHours => Metric2 / 60.0;
     protected override double MetValue
@@ -99,7 +99,7 @@ public sealed class Cycling(double distanceKm, double minutes, double averageSpe
 {
     public override string Name => "Cycling";
     public override string Metric1Name => "Distance (km)";
-    public override string Metric2Name => "Time (minutes)";
+    public override string Metric2Name => "Duration (min)";
     public override string Metric3Name => "Average speed (km/h)";
     protected override double DurationHours => Metric2 / 60.0;
     protected override double MetValue => Metric3 < 16 ? 4.0 : Metric3 < 20 ? 6.8 : Metric3 < 25 ? 8.0 : 10.0;
@@ -108,9 +108,9 @@ public sealed class Cycling(double distanceKm, double minutes, double averageSpe
 public sealed class Yoga(double minutes, double sessions, double intensityLevel) : FitnessActivity(minutes, sessions, intensityLevel)
 {
     public override string Name => "Yoga";
-    public override string Metric1Name => "Time (minutes)";
-    public override string Metric2Name => "Sessions";
-    public override string Metric3Name => "Intensity (1-3)";
+    public override string Metric1Name => "Duration (min)";
+    public override string Metric2Name => "Sessions (count)";
+    public override string Metric3Name => "Intensity level (1–3)";
     protected override double DurationHours => Metric1 / 60.0;
     protected override double MetValue => Metric3 <= 1 ? 2.3 : Metric3 <= 2 ? 3.0 : 4.0;
 }
@@ -118,9 +118,9 @@ public sealed class Yoga(double minutes, double sessions, double intensityLevel)
 public sealed class StrengthTraining(double minutes, double sets, double intensityLevel) : FitnessActivity(minutes, sets, intensityLevel)
 {
     public override string Name => "Strength training";
-    public override string Metric1Name => "Time (minutes)";
-    public override string Metric2Name => "Sets";
-    public override string Metric3Name => "Intensity (1-3)";
+    public override string Metric1Name => "Duration (min)";
+    public override string Metric2Name => "Sets (count)";
+    public override string Metric3Name => "Intensity level (1–3)";
     protected override double DurationHours => Metric1 / 60.0;
     protected override double MetValue => Metric3 <= 1 ? 3.5 : Metric3 <= 2 ? 5.0 : 6.0;
 }
