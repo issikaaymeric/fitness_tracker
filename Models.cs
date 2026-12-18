@@ -40,7 +40,7 @@ public abstract class FitnessActivity
     protected abstract double MetValue { get; }
     protected abstract double DurationHours { get; }
 
-    // MET = metabolic equivalent. Estimated kcal = MET × weight (kg) × duration (hours).
+    // MET-based estimate: kcal/min = MET × 3.5 × weight (kg) / 200.
     public double CalculateCalories(double weightKg)
     {
         if (weightKg <= 0) throw new ArgumentOutOfRangeException(nameof(weightKg));
