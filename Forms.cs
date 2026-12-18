@@ -183,9 +183,22 @@ internal sealed class DashboardForm : Form
         _metricLabels[0].Text = sample.Metric1Name;
         _metricLabels[1].Text = sample.Metric2Name;
         _metricLabels[2].Text = sample.Metric3Name;
-        _metrics[0].Value = name == "Walking" ? 5000 : 1;
-        _metrics[1].Value = name is "Walking" or "Running" or "Cycling" ? 5 : 30;
-        _metrics[2].Value = name is "Walking" or "Yoga" or "Strength training" ? 30 : 120;
+        switch (name)
+        {
+            case "Walking": SetMetricDefaults(5000, 3, 30); break;
+            case "Swimming": SetMetricDefaults(10, 30, 120); break;
+            case "Running": SetMetricDefaults(5, 30, 150); break;
+            case "Cycling": SetMetricDefaults(10, 30, 18); break;
+            case "Yoga": SetMetricDefaults(30, 1, 2); break;
+            case "Strength training": SetMetricDefaults(45, 3, 2); break;
+        }
+    }
+
+    private void SetMetricDefaults(decimal first, decimal second, decimal third)
+    {
+        _metrics[0].Value = first;
+        _metrics[1].Value = second;
+        _metrics[2].Value = third;
     }
 
     private void SaveGoal()
@@ -206,14 +219,14 @@ internal sealed class DashboardForm : Form
             var name = (string)_activity.SelectedItem!;
             var values = _metrics.Select(m => (double)m.Value).ToArray();
             if (values.Any(v => v <= 0)) throw new ArgumentException("All three activity metrics must be greater than zero.");
-            if (name is "Yoga" or "Strength training" && values[2] > 3)
+            if ((name is "Yoga" or "Strength training") && values[2] > 3)
                 throw new ArgumentException("Intensity must be between 1 and 3.");
             var activity = ActivityFactory.Create(name, values[0], values[1], values[2]);
             var log = _fitness.AddActivity(_user, activity, (double)_weight.Value);
             RefreshDashboard();
             MessageBox.Show($"Recorded {log.ActivityName}: {log.CaloriesBurned:N1} estimated calories burned.", "Activity recorded");
         }
-        catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException or InvalidOperationException or IOException)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or IOException)
         {
             MessageBox.Show(ex.Message, "Invalid activity", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
