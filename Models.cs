@@ -131,9 +131,9 @@ public static class ActivityFactory
         if (!double.IsFinite(a) || !double.IsFinite(b) || !double.IsFinite(c) || a <= 0 || b <= 0 || c <= 0)
             throw new ArgumentOutOfRangeException(nameof(a), "All three activity metrics must be finite values greater than zero.");
 
-        if (name is "Swimming" or "Running" && (c < 30 || c > 220))
+        if (name is ("Swimming" or "Running") && (c < 30 || c > 220))
             throw new ArgumentOutOfRangeException(nameof(c), "Average heart rate must be between 30 and 220 bpm.");
-        if (name is "Yoga" or "Strength training" && (c < 1 || c > 3 || c != Math.Truncate(c)))
+        if (name is ("Yoga" or "Strength training") && (c < 1 || c > 3 || c != Math.Truncate(c)))
             throw new ArgumentOutOfRangeException(nameof(c), "Intensity must be a whole number from 1 to 3.");
 
         return name switch
