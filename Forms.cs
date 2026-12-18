@@ -399,7 +399,7 @@ internal sealed class DashboardForm : Form
         var card = UiStyle.Card();
         card.Dock = DockStyle.Fill;
         card.Margin = new Padding(0, 0, 16, 0);
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 11 };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 1, RowCount = 13 };
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
@@ -438,7 +438,7 @@ internal sealed class DashboardForm : Form
         actions.Controls.Add(add);
         var note = new Label { Text = "Calories are estimates based on activity intensity and body weight.", AutoSize = true, MaximumSize = new Size(270, 0), Font = UiStyle.Small, ForeColor = UiStyle.Muted, Margin = new Padding(0, 10, 0, 0) };
         actions.Controls.Add(note);
-        layout.Controls.Add(actions, 0, 10);
+        layout.Controls.Add(actions, 0, 12);
         // Keep weight and action area together in a scrollable content panel on shorter screens.
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
         scroll.Controls.Add(layout);
