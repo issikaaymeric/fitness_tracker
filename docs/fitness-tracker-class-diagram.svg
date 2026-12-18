@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="930" viewBox="0 0 1400 930">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#222"/></marker></defs>
+<rect width="1400" height="930" fill="#fff"/>
+<text x="700" y="38" text-anchor="middle" font-family="Arial" font-size="25" font-weight="bold">Fitness Tracker — manually designed class diagram</text>
+<style>
+.cls{fill:#fff;stroke:#222;stroke-width:2}.head{font:bold 17px Arial;fill:#111}.body{font:14px Arial;fill:#222}.rel{stroke:#222;stroke-width:1.8;fill:none;marker-end:url(#arrow)}.label{font:13px Arial;fill:#333}
+</style>
+<!-- top layer -->
+<rect class="cls" x="40" y="90" width="300" height="130" rx="5"/><text class="head" x="190" y="120" text-anchor="middle">LoginForm / RegisterForm</text><path d="M40 132H340" stroke="#222"/><text class="body" x="58" y="160">Windows Forms interface</text><text class="body" x="58" y="184">Calls AuthenticationService</text>
+<rect class="cls" x="540" y="90" width="320" height="150" rx="5"/><text class="head" x="700" y="120" text-anchor="middle">UserAccount</text><path d="M540 132H860" stroke="#222"/><text class="body" x="558" y="160">Username, PasswordSalt, PasswordHash</text><text class="body" x="558" y="184">CalorieGoal, FailedLoginAttempts</text><text class="body" x="558" y="208">Activities: List&lt;ActivityLog&gt;</text>
+<rect class="cls" x="1060" y="90" width="300" height="130" rx="5"/><text class="head" x="1210" y="120" text-anchor="middle">DashboardForm</text><path d="M1060 132H1360" stroke="#222"/><text class="body" x="1078" y="160">Windows Forms interface</text><text class="body" x="1078" y="184">Calls FitnessService</text><text class="body" x="1078" y="208">Displays history and progress</text>
+<!-- service layer -->
+<rect class="cls" x="40" y="340" width="300" height="155" rx="5"/><text class="head" x="190" y="370" text-anchor="middle">AuthenticationService</text><path d="M40 382H340" stroke="#222"/><text class="body" x="58" y="410">Register() / Login()</text><text class="body" x="58" y="434">Password hashing and lockout</text><text class="body" x="58" y="458">Save()</text>
+<rect class="cls" x="540" y="340" width="320" height="155" rx="5"/><text class="head" x="700" y="370" text-anchor="middle">FitnessService</text><path d="M540 382H860" stroke="#222"/><text class="body" x="558" y="410">SetGoal() / AddActivity()</text><text class="body" x="558" y="434">TotalCalories() / GoalAchieved()</text><text class="body" x="558" y="458">Coordinates fitness operations</text>
+<rect class="cls" x="1060" y="340" width="300" height="155" rx="5"/><text class="head" x="1210" y="370" text-anchor="middle">JsonDataStore</text><path d="M1060 382H1360" stroke="#222"/><text class="body" x="1078" y="410">LoadUsers()</text><text class="body" x="1078" y="434">SaveUsers()</text><text class="body" x="1078" y="458">JSON persistence</text>
+<!-- domain layer -->
+<rect class="cls" x="475" y="600" width="450" height="155" rx="5"/><text class="head" x="700" y="630" text-anchor="middle" font-style="italic">&lt;&lt;abstract&gt;&gt; FitnessActivity</text><path d="M475 642H925" stroke="#222"/><text class="body" x="495" y="670">Metric1, Metric2, Metric3</text><text class="body" x="495" y="694">CalculateCalories(weight)</text><text class="body" x="495" y="718">Name, metric labels, MetValue, DurationHours</text>
+<rect class="cls" x="1060" y="600" width="300" height="155" rx="5"/><text class="head" x="1210" y="630" text-anchor="middle">ActivityFactory</text><path d="M1060 642H1360" stroke="#222"/><text class="body" x="1078" y="670">Names</text><text class="body" x="1078" y="694">Create(name, metric1,</text><text class="body" x="1078" y="718">metric2, metric3)</text>
+<!-- derived classes -->
+<g>
+<rect class="cls" x="25" y="815" width="205" height="90" rx="5"/><text class="head" x="127" y="844" text-anchor="middle">Walking</text><text class="body" x="42" y="872">Steps, distance, time</text>
+<rect class="cls" x="250" y="815" width="205" height="90" rx="5"/><text class="head" x="352" y="844" text-anchor="middle">Swimming</text><text class="body" x="267" y="872">Laps, time, heart rate</text>
+<rect class="cls" x="475" y="815" width="205" height="90" rx="5"/><text class="head" x="577" y="844" text-anchor="middle">Running</text><text class="body" x="492" y="872">Distance, time, heart rate</text>
+<rect class="cls" x="700" y="815" width="205" height="90" rx="5"/><text class="head" x="802" y="844" text-anchor="middle">Cycling</text><text class="body" x="717" y="872">Distance, time, speed</text>
+<rect class="cls" x="925" y="815" width="205" height="90" rx="5"/><text class="head" x="1027" y="844" text-anchor="middle">Yoga</text><text class="body" x="942" y="872">Time, sessions, intensity</text>
+<rect class="cls" x="1150" y="815" width="225" height="90" rx="5"/><text class="head" x="1262" y="844" text-anchor="middle">StrengthTraining</text><text class="body" x="1167" y="872">Time, sets, intensity</text>
+</g>
+<!-- relationships -->
+<path class="rel" d="M190 220V340"/><text class="label" x="202" y="282">uses</text>
+<path class="rel" d="M340 417H540"/><text class="label" x="400" y="405">coordinates</text>
+<path class="rel" d="M860 417H1060"/><text class="label" x="920" y="405">persists</text>
+<path class="rel" d="M700 240V340"/><text class="label" x="710" y="290">owns activity history</text>
+<path class="rel" d="M700 495V600"/><text class="label" x="710" y="550">uses</text>
+<path class="rel" d="M1210 755V790H700V815"/><text class="label" x="930" y="782">creates concrete activity</text>
+<path class="rel" d="M1060 677H925"/><text class="label" x="975" y="665">creates</text>
+<path class="rel" d="M1210 220V340"/><text class="label" x="1220" y="282">records progress</text>
+<!-- inheritance lines -->
+<path class="rel" d="M127 815V785H700V755"/>
+<path class="rel" d="M352 815V785H700V755"/>
+<path class="rel" d="M577 815V755"/>
+<path class="rel" d="M802 815V785H700V755"/>
+<path class="rel" d="M1027 815V785H700V755"/>
+<path class="rel" d="M1262 815V785H700V755"/>
+</svg>
