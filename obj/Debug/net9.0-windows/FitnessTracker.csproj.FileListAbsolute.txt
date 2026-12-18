@@ -1,0 +1,15 @@
+C:\Users\LENOVO\Desktop\FitnessTracker\bin\Debug\net9.0-windows\FitnessTracker.exe
+C:\Users\LENOVO\Desktop\FitnessTracker\bin\Debug\net9.0-windows\FitnessTracker.deps.json
+C:\Users\LENOVO\Desktop\FitnessTracker\bin\Debug\net9.0-windows\FitnessTracker.runtimeconfig.json
+C:\Users\LENOVO\Desktop\FitnessTracker\bin\Debug\net9.0-windows\FitnessTracker.dll
+C:\Users\LENOVO\Desktop\FitnessTracker\bin\Debug\net9.0-windows\FitnessTracker.pdb
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\FitnessTracker.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\FitnessTracker.AssemblyInfoInputs.cache
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\FitnessTracker.AssemblyInfo.cs
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\FitnessTracker.csproj.CoreCompileInputs.cache
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\FitnessTracker.sourcelink.json
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\FitnessTracker.dll
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\refint\FitnessTracker.dll
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\FitnessTracker.pdb
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\FitnessTracker.genruntimeconfig.cache
+C:\Users\LENOVO\Desktop\FitnessTracker\obj\Debug\net9.0-windows\ref\FitnessTracker.dll

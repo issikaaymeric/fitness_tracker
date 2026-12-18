@@ -83,7 +83,7 @@ internal sealed class LoginForm : Form
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         BackColor = UiStyle.Canvas;
-        ClientSize = new Size(520, 570);
+        ClientSize = new Size(720, 570);
         MinimumSize = new Size(520, 570);
         Font = UiStyle.Body;
 
@@ -183,8 +183,16 @@ internal sealed class LoginForm : Form
             var user = _authentication.Login(_username.Text, _password.Text);
             Hide();
             using var dashboard = new DashboardForm(user, _authentication);
-            dashboard.ShowDialog(this);
-            Close();
+            var result = dashboard.ShowDialog(this);
+            if (result == DialogResult.OK)
+            {
+                _password.Clear();
+                Show();
+            }
+            else
+            {
+                Close();
+            }
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or InvalidOperationException)
         {
@@ -348,10 +356,16 @@ internal sealed class DashboardForm : Form
         _goal.Value = (decimal)Math.Clamp(_user.CalorieGoal, 1, 100000);
         goalPanel.Controls.Add(_goal);
         var save = UiStyle.Button("Save goal", true);
-        save.MinimumSize = new Size(94, 34);
-        save.Height = 34;
+        save.MinimumSize = new Size(94, 60);
+        save.Height = 60;
         save.Click += (_, _) => SaveGoal();
         goalPanel.Controls.Add(save);
+        var logout = UiStyle.Button("Logout");
+        logout.MinimumSize = new Size(94, 60);
+        logout.Height = 60;
+        logout.Margin = new Padding(8, 0, 0, 0);
+        logout.Click += (_, _) => Logout();
+        goalPanel.Controls.Add(logout);
         header.Controls.Add(goalPanel, 1, 0);
         return header;
     }
@@ -479,6 +493,8 @@ internal sealed class DashboardForm : Form
         _grid.EnableHeadersVisualStyles = false;
         _grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(247, 249, 252);
         _grid.ColumnHeadersDefaultCellStyle.ForeColor = UiStyle.Muted;
+        _grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(247, 249, 252);
+        _grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = UiStyle.Muted;
         _grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 8.5F);
         _grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 7, 8, 7);
         _grid.DefaultCellStyle.Font = UiStyle.Body;
@@ -496,6 +512,13 @@ internal sealed class DashboardForm : Form
         _grid.Columns["Activity"]!.FillWeight = 19;
         _grid.Columns["Metrics"]!.FillWeight = 43;
         _grid.Columns["Calories"]!.FillWeight = 16;
+        foreach (DataGridViewColumn column in _grid.Columns)
+        {
+            column.HeaderCell.Style.BackColor = Color.FromArgb(247, 249, 252);
+            column.HeaderCell.Style.ForeColor = UiStyle.Muted;
+            column.HeaderCell.Style.SelectionBackColor = Color.FromArgb(247, 249, 252);
+            column.HeaderCell.Style.SelectionForeColor = UiStyle.Muted;
+        }
         layout.Controls.Add(_grid, 0, 1);
         card.Controls.Add(layout);
         return card;
@@ -548,6 +571,12 @@ internal sealed class DashboardForm : Form
             MessageBox.Show(this, "Your calorie goal has been saved.", "Goal updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "Could not save goal", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+    }
+
+    private void Logout()
+    {
+        DialogResult = DialogResult.OK;
+        Close();
     }
 
     private void AddActivity()
