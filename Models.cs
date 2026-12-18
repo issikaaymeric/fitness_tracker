@@ -45,7 +45,9 @@ public abstract class FitnessActivity
     {
         if (weightKg <= 0) throw new ArgumentOutOfRangeException(nameof(weightKg));
         if (DurationHours <= 0) throw new ArgumentOutOfRangeException(nameof(DurationHours));
-        return Math.Round(MetValue * weightKg * DurationHours, 1);
+        var durationMinutes = DurationHours * 60.0;
+        var caloriesPerMinute = MetValue * 3.5 * weightKg / 200.0;
+        return Math.Round(caloriesPerMinute * durationMinutes, 1);
     }
 
     public ActivityLog ToLog(double calories) => new()
@@ -110,7 +112,7 @@ public sealed class Yoga(double minutes, double sessions, double intensityLevel)
     public override string Metric2Name => "Sessions";
     public override string Metric3Name => "Intensity (1-3)";
     protected override double DurationHours => Metric1 / 60.0;
-    protected override double MetValue => Metric3 <= 1 ? 2.5 : Metric3 <= 2 ? 3.0 : 4.0;
+    protected override double MetValue => Metric3 <= 1 ? 2.3 : Metric3 <= 2 ? 3.0 : 4.0;
 }
 
 public sealed class StrengthTraining(double minutes, double sets, double intensityLevel) : FitnessActivity(minutes, sets, intensityLevel)
@@ -120,7 +122,7 @@ public sealed class StrengthTraining(double minutes, double sets, double intensi
     public override string Metric2Name => "Sets";
     public override string Metric3Name => "Intensity (1-3)";
     protected override double DurationHours => Metric1 / 60.0;
-    protected override double MetValue => Metric3 <= 1 ? 3.0 : Metric3 <= 2 ? 4.5 : 6.0;
+    protected override double MetValue => Metric3 <= 1 ? 3.5 : Metric3 <= 2 ? 5.0 : 6.0;
 }
 
 public static class ActivityFactory
