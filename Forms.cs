@@ -1,5 +1,24 @@
 namespace FitnessTracker;
 
+internal sealed class RoundedButton : Button
+{
+    public int CornerRadius { get; set; } = 8;
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        var diameter = Math.Max(2, CornerRadius * 2);
+        var bounds = new Rectangle(0, 0, Math.Max(1, Width), Math.Max(1, Height));
+        using var path = new System.Drawing.Drawing2D.GraphicsPath();
+        path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+        path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+        path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+        path.CloseFigure();
+        Region = new Region(path);
+    }
+}
+
 internal static class UiStyle
 {
     public static readonly Color Canvas = Color.FromArgb(246, 248, 251);
@@ -26,8 +45,9 @@ internal static class UiStyle
 
     public static Button Button(string text, bool primary = false)
     {
-        var button = new Button
+        var button = new RoundedButton
         {
+            CornerRadius = 8,
             Text = text,
             AutoSize = true,
             MinimumSize = new Size(104, 38),
@@ -492,6 +512,8 @@ internal sealed class DashboardForm : Form
         _grid.GridColor = UiStyle.Border;
         _grid.EnableHeadersVisualStyles = false;
         _grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(247, 249, 252);
+        _grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(247, 249, 252);
+        _grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = UiStyle.Muted;
         _grid.ColumnHeadersDefaultCellStyle.ForeColor = UiStyle.Muted;
         _grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(247, 249, 252);
         _grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = UiStyle.Muted;
@@ -605,6 +627,9 @@ internal sealed class DashboardForm : Form
             var metrics = $"{item.Metric1Name}: {item.Metric1Value:N1}; {item.Metric2Name}: {item.Metric2Value:N1}; {item.Metric3Name}: {item.Metric3Value:N1}";
             _grid.Rows.Add(item.RecordedAt.ToString("g"), item.ActivityName, metrics, item.CaloriesBurned.ToString("N1"));
         }
+        // Avoid the default blue current-cell highlight on the history header/first column.
+        _grid.ClearSelection();
+        _grid.CurrentCell = null;
         var total = _fitness.TotalCalories(_user);
         var remaining = Math.Max(0, _user.CalorieGoal - total);
         _totalValue.Text = $"{total:N1} kcal";
