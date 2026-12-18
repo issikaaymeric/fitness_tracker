@@ -139,7 +139,7 @@ internal sealed class DashboardForm : Form
 
         var header = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
         header.Controls.Add(new Label { Text = $"Welcome, {_user.Username}", AutoSize = true, Font = new Font("Segoe UI", 16, FontStyle.Bold), Margin = new Padding(0, 4, 24, 8) });
-        header.Controls.Add(new Label { Text = "Calorie goal:", AutoSize = true, Margin = new Padding(0, 12, 4, 0) });
+        header.Controls.Add(new Label { Text = "Calorie goal (kcal):", AutoSize = true, Margin = new Padding(0, 12, 4, 0) });
         _goal.Value = (decimal)Math.Clamp(_user.CalorieGoal, 1, 100000);
         header.Controls.Add(_goal);
         var saveGoal = new Button { Text = "Save goal", AutoSize = true };
@@ -169,7 +169,7 @@ internal sealed class DashboardForm : Form
         _grid.Columns.Add("Date", "Date");
         _grid.Columns.Add("Activity", "Activity");
         _grid.Columns.Add("Metrics", "Metrics");
-        _grid.Columns.Add("Calories", "Calories burned");
+        _grid.Columns.Add("Calories", "Calories burned (kcal)");
         root.Controls.Add(_grid, 0, 2);
         root.Controls.Add(_summary, 0, 3);
         Controls.Add(root);
@@ -185,6 +185,19 @@ internal sealed class DashboardForm : Form
         _metricLabels[0].Text = sample.Metric1Name;
         _metricLabels[1].Text = sample.Metric2Name;
         _metricLabels[2].Text = sample.Metric3Name;
+        // Count, heart-rate, and intensity inputs are whole-number values.
+        var wholeNumberFields = name switch
+        {
+            "Walking" => new[] { true, false, false },
+            "Swimming" => new[] { true, false, true },
+            "Running" => new[] { false, false, true },
+            "Cycling" => new[] { false, false, false },
+            "Yoga" => new[] { false, true, true },
+            "Strength training" => new[] { false, true, true },
+            _ => new[] { false, false, false }
+        };
+        for (var i = 0; i < _metrics.Length; i++)
+            _metrics[i].DecimalPlaces = wholeNumberFields[i] ? 0 : 1;
         switch (name)
         {
             case "Walking": SetMetricDefaults(5000, 3, 30); break;
@@ -243,6 +256,6 @@ internal sealed class DashboardForm : Form
             _grid.Rows.Add(item.RecordedAt.ToString("g"), item.ActivityName, metrics, item.CaloriesBurned.ToString("N1"));
         }
         var total = _fitness.TotalCalories(_user);
-        _summary.Text = $"Total calories burned: {total:N1}   |   Goal: {_user.CalorieGoal:N1}   |   {(_fitness.GoalAchieved(_user) ? "Goal achieved!" : $"Remaining: {Math.Max(0, _user.CalorieGoal - total):N1} calories")}";
+        _summary.Text = $"Total calories burned: {total:N1} kcal   |   Goal: {_user.CalorieGoal:N1} kcal   |   {(_fitness.GoalAchieved(_user) ? "Goal achieved!" : $"Remaining: {Math.Max(0, _user.CalorieGoal - total):N1} kcal")}";
     }
 }
