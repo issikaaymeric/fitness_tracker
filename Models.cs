@@ -126,14 +126,25 @@ public sealed class StrengthTraining(double minutes, double sets, double intensi
 public static class ActivityFactory
 {
     public static string[] Names => ["Walking", "Swimming", "Running", "Cycling", "Yoga", "Strength training"];
-    public static FitnessActivity Create(string name, double a, double b, double c) => name switch
+    public static FitnessActivity Create(string name, double a, double b, double c)
     {
-        "Walking" => new Walking(a, b, c),
-        "Swimming" => new Swimming(a, b, c),
-        "Running" => new Running(a, b, c),
-        "Cycling" => new Cycling(a, b, c),
-        "Yoga" => new Yoga(a, b, c),
-        "Strength training" => new StrengthTraining(a, b, c),
-        _ => throw new ArgumentException("Select a valid activity.", nameof(name))
-    };
+        if (!double.IsFinite(a) || !double.IsFinite(b) || !double.IsFinite(c) || a <= 0 || b <= 0 || c <= 0)
+            throw new ArgumentOutOfRangeException(nameof(a), "All three activity metrics must be finite values greater than zero.");
+
+        if (name is "Swimming" or "Running" && (c < 30 || c > 220))
+            throw new ArgumentOutOfRangeException(nameof(c), "Average heart rate must be between 30 and 220 bpm.");
+        if (name is "Yoga" or "Strength training" && (c < 1 || c > 3 || c != Math.Truncate(c)))
+            throw new ArgumentOutOfRangeException(nameof(c), "Intensity must be a whole number from 1 to 3.");
+
+        return name switch
+        {
+            "Walking" => new Walking(a, b, c),
+            "Swimming" => new Swimming(a, b, c),
+            "Running" => new Running(a, b, c),
+            "Cycling" => new Cycling(a, b, c),
+            "Yoga" => new Yoga(a, b, c),
+            "Strength training" => new StrengthTraining(a, b, c),
+            _ => throw new ArgumentException("Select a valid activity.", nameof(name))
+        };
+    }
 }
