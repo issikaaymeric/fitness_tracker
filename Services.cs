@@ -6,8 +6,13 @@ namespace FitnessTracker;
 
 public sealed class JsonDataStore
 {
-    private readonly string _path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FitnessTracker", "users.json");
+    private readonly string _path;
     private readonly JsonSerializerOptions _options = new() { WriteIndented = true };
+
+    public JsonDataStore(string? path = null)
+    {
+        _path = path ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FitnessTracker", "users.json");
+    }
 
     public List<UserAccount> LoadUsers()
     {
@@ -42,6 +47,8 @@ public sealed class AuthenticationService
 
     public UserAccount Register(string username, string password)
     {
+        if (string.IsNullOrWhiteSpace(username)) throw new ArgumentException("Username is required.");
+        if (password is null) throw new ArgumentException("Password is required.");
         username = username.Trim();
         if (!Regex.IsMatch(username, "^[A-Za-z0-9]+$"))
             throw new ArgumentException("Username must contain letters and numbers only.");
@@ -60,11 +67,12 @@ public sealed class AuthenticationService
 
     public UserAccount Login(string username, string password)
     {
-        var user = _users.FirstOrDefault(u => string.Equals(u.Username, username.Trim(), StringComparison.OrdinalIgnoreCase));
+        var user = _users.FirstOrDefault(u => string.Equals(u.Username, (username ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
         if (user is null) throw new UnauthorizedAccessException("Invalid username or password.");
         if (user.LockoutUntilUtc is DateTime until && until > DateTime.UtcNow)
             throw new UnauthorizedAccessException($"Account temporarily locked. Try again in {(int)Math.Ceiling((until - DateTime.UtcNow).TotalSeconds)} seconds.");
 
+        if (password is null) password = "";
         var salt = Convert.FromBase64String(user.PasswordSalt);
         var expected = Convert.FromBase64String(user.PasswordHash);
         var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, expected.Length);
