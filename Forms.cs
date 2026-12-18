@@ -179,7 +179,9 @@ internal sealed class DashboardForm : Form
     private void UpdateMetricLabels()
     {
         if (_activity.SelectedItem is not string name) return;
-        var sample = ActivityFactory.Create(name, 1, 1, 1);
+        // Use valid representative values because the factory validates heart rate and intensity.
+        var sampleThirdMetric = name is ("Swimming" or "Running") ? 100 : 1;
+        var sample = ActivityFactory.Create(name, 1, 1, sampleThirdMetric);
         _metricLabels[0].Text = sample.Metric1Name;
         _metricLabels[1].Text = sample.Metric2Name;
         _metricLabels[2].Text = sample.Metric3Name;
